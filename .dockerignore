@@ -1,0 +1,14 @@
+node_modules
+**/node_modules
+**/.next
+**/.astro
+data
+.git
+.aws
+.codex
+.agents
+.env*
+!.env.example
+test-results
+playwright-report
+*.tsbuildinfo

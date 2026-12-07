@@ -1,0 +1,36 @@
+{
+  "name": "rankfactory",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.5.1",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "tsx scripts/dev.ts",
+    "start": "tsx scripts/start.ts",
+    "dashboard": "pnpm --filter @rankfactory/dashboard dev",
+    "worker": "tsx apps/worker/main.ts",
+    "build": "pnpm --filter @rankfactory/dashboard build",
+    "typecheck": "tsc --noEmit && pnpm --filter @rankfactory/dashboard typecheck",
+    "test": "tsx --test tests/*.test.ts",
+    "test:browser": "playwright test",
+    "example": "tsx scripts/example.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.89.0",
+    "astro": "5.16.6",
+    "cheerio": "1.1.2",
+    "fflate": "0.8.2",
+    "zod": "3.25.76",
+    "csv-parse": "6.1.0",
+    "esbuild": "0.27.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.14",
+    "@playwright/test": "1.57.0",
+    "@types/node": "22.19.3",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3"
+  }
+}

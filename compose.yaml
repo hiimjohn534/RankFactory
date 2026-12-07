@@ -1,0 +1,18 @@
+services:
+  rankfactory:
+    build: .
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      AUTH_MODE: supabase
+      APP_ORIGIN: ${APP_ORIGIN:?Set the public HTTPS dashboard origin}
+      SUPABASE_URL: ${SUPABASE_URL:?Set the dedicated Supabase project URL}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?Set the publishable key}
+      PROVIDER_MODE: mock
+    volumes:
+      - rankfactory-data:/app/data
+    stop_grace_period: 20s
+volumes:
+  rankfactory-data:
