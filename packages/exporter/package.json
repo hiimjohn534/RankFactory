@@ -1,0 +1,6 @@
+{
+  "name": "@rankfactory/exporter",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts"
+}
