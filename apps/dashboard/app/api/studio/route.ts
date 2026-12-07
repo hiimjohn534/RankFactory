@@ -74,13 +74,15 @@ async function mutateStudio(request: Request, sessionHeaders: Headers) {
         result = await repo.importDomains(data.csv);
         break;
       case "project":
-        result = await repo.createProject(data.domainId);
+        result = await repo.createProject(data.domainId, data.niche);
         break;
       case "save": {
         const p = await repo.get("projects", data.projectId);
         const site = siteSchema.parse(data.site);
         if (site.domain !== p.site.domain)
           throw Error("Project domain cannot be changed");
+        if (site.niche !== p.site.niche)
+          throw Error("Create a new project to change its niche and research template");
         site.modules = resolveModules(site.modules);
         result = await repo.saveProject({ ...p, site }, data.revision);
         break;

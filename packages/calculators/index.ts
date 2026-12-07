@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { calculatorIdSchema } from "../schemas/index.ts";
 export type Expr =
   | { op: "number"; value: number }
   | { op: "input"; name: string }
@@ -102,7 +103,7 @@ const n = (value: number): Expr => ({ op: "number", value }),
   add = (a: Expr, b: Expr): Expr => ({ op: "add", args: [a, b] });
 export const calculatorSchema = z.object({
   version: z.literal(1),
-  id: z.enum(["fence", "concrete", "stump"]),
+  id: calculatorIdSchema,
   title: z.string(),
   currency: z.literal("USD"),
   provenance: z.string(),
@@ -266,6 +267,30 @@ export const calculators: Calculator[] = [
       { op: "max", args: [n(100), mul(i("diameter"), n(5))] },
       i("count"),
     ),
+  },
+  {
+    version: 1,
+    id: "epoxy",
+    title: "Garage floor coating estimator",
+    currency: "USD",
+    provenance:
+      "Synthetic demonstration rates; not Myrtle Beach prices or an installer quote. Source: fixture-pricing-v1.",
+    explanation:
+      "Length × width = floor area. Area × illustrative coating rate + area × illustrative preparation rate + repair allowance. Rates are invented examples. Excludes tax, moisture mitigation, coating removal, stairs, vertical surfaces and minimum job charges unless added to your allowance. Do not add preparation twice if your quoted rate already includes it.",
+    inputs: [
+      { name: "length", label: "Garage length", unit: "ft", min: 1, max: 500, default: 20 },
+      { name: "width", label: "Garage width", unit: "ft", min: 1, max: 500, default: 20 },
+      { name: "rate", label: "Illustrative coating rate", unit: "USD/ft²", min: 0, max: 100, default: 4 },
+      { name: "prepRate", label: "Illustrative preparation rate", unit: "USD/ft²", min: 0, max: 100, default: 1 },
+      { name: "repairs", label: "Illustrative repair allowance", unit: "USD", min: 0, max: 100000, default: 0 },
+    ],
+    items: [
+      { label: "Floor area", unit: "ft²", expression: mul(i("length"), i("width")) },
+      { label: "Coating", unit: "USD", expression: mul(mul(i("length"), i("width")), i("rate")) },
+      { label: "Preparation", unit: "USD", expression: mul(mul(i("length"), i("width")), i("prepRate")) },
+      { label: "Repair allowance", unit: "USD", expression: i("repairs") },
+    ],
+    total: add(mul(mul(i("length"), i("width")), add(i("rate"), i("prepRate"))), i("repairs")),
   },
 ].map((c) => calculatorSchema.parse(c));
 export function calculate(c: Calculator, inputs: Record<string, number>) {

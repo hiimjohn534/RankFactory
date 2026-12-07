@@ -108,6 +108,7 @@ export default function Dashboard() {
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [hostname, setHostname] = useState(""),
+    [projectNiches, setProjectNiches] = useState<Record<string, Site["niche"]>>({}),
     [csv, setCsv] = useState("domain\n"),
     [importRows, setImportRows] = useState<Record<string, unknown>[]>([]),
     [manual, setManual] = useState(false),
@@ -402,7 +403,7 @@ export default function Dashboard() {
                 <section className="card hero">
                   <div>
                     <Badge>THE FIRST RESOURCE</Badge>
-                    <h2>Help homeowners plan a better fence project.</h2>
+                    <h2>Help homeowners plan their next project.</h2>
                     <p>
                       Build a Myrtle Beach resource with practical guides,
                       transparent estimates and clear next steps. Fixture data
@@ -525,7 +526,7 @@ export default function Dashboard() {
                       <Field label="Domain hostname">
                         <input
                           required
-                          placeholder="myrtlebeachfence.example"
+                          placeholder="myrtlebeachepoxyflooring.com"
                           value={hostname}
                           onChange={(e) => setHostname(e.target.value)}
                         />
@@ -582,6 +583,7 @@ export default function Dashboard() {
                         <tr>
                           <th>Domain</th>
                           <th>Added</th>
+                          <th>Website niche</th>
                           <th>Website</th>
                         </tr>
                       </thead>
@@ -595,6 +597,17 @@ export default function Dashboard() {
                               {new Date(d.createdAt).toLocaleDateString()}
                             </td>
                             <td>
+                              <select
+                                aria-label={`Website niche for ${d.hostname}`}
+                                disabled={busy}
+                                value={projectNiches[d.id] ?? (d.hostname.includes("epoxy") ? "epoxy" : "fence")}
+                                onChange={(e) => setProjectNiches((current) => ({ ...current, [d.id]: e.target.value as Site["niche"] }))}
+                              >
+                                <option value="fence">Fence planning</option>
+                                <option value="epoxy">Garage floor coatings</option>
+                              </select>
+                            </td>
+                            <td>
                               <Button
                                 size="sm"
                                 variant="outline"
@@ -604,6 +617,7 @@ export default function Dashboard() {
                                     const p = await action({
                                       action: "project",
                                       domainId: d.id,
+                                      niche: projectNiches[d.id] ?? (d.hostname.includes("epoxy") ? "epoxy" : "fence"),
                                     });
                                     choose(p.id);
                                     setView("Projects");
@@ -631,6 +645,7 @@ export default function Dashboard() {
                 <>
                   <div className="row">
                     <Badge>HYBRID RESOURCE</Badge>
+                    <Badge>{draft.niche === "epoxy" ? "Garage floor coatings" : "Fence planning"}</Badge>
                     <Badge kind="warning">Fixture / local only</Badge>
                     <span className="muted">
                       Revision {revision}
@@ -684,6 +699,7 @@ export default function Dashboard() {
                             <Badge kind="warning">{s.status}</Badge>
                             <h3 style={{ marginTop: 12 }}>{s.title}</h3>
                             <p>{s.note}</p>
+                            {s.url && <a href={s.url} target="_blank" rel="noreferrer">Read source</a>}
                           </div>
                         ))}
                         <label className="check">
@@ -763,7 +779,7 @@ export default function Dashboard() {
                           </div>
                         ))}
                         <p>Calculators included:</p>
-                        {(["fence", "concrete", "stump"] as const).map((id) => (
+                        {(["fence", "concrete", "stump", "epoxy"] as const).map((id) => (
                           <label className="check" key={id}>
                             <input
                               type="checkbox"
@@ -939,6 +955,7 @@ export default function Dashboard() {
                         <Badge kind="warning">{s.status}</Badge>
                         <h3 style={{ marginTop: 12 }}>{s.title}</h3>
                         <p>{s.note}</p>
+                        {s.url && <a href={s.url} target="_blank" rel="noreferrer">Read source</a>}
                         <code>{s.id}</code>
                       </div>
                     ))}

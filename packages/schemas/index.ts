@@ -44,15 +44,17 @@ export const pageSchema = z.object({
   sourceIds: z.array(z.string()),
   edited: z.boolean().default(false),
 });
+export const nicheSchema = z.enum(["fence", "epoxy"]);
+export const calculatorIdSchema = z.enum(["fence", "concrete", "stump", "epoxy"]);
 export const siteSchema = z.object({
   version,
   domain: domainSchema,
   name: z.string().min(1).max(100),
   location: z.string().min(1).max(100),
-  niche: z.literal("fence"),
+  niche: nicheSchema,
   color: z.string().regex(/^#[0-9a-f]{6}$/i),
   modules: z.array(z.string()).min(1),
-  calculatorIds: z.array(z.enum(["fence", "concrete", "stump"])).min(1),
+  calculatorIds: z.array(calculatorIdSchema).min(1),
   canonical: httpUrl,
   researchReviewed: z.boolean(),
   disclosuresAccepted: z.boolean(),

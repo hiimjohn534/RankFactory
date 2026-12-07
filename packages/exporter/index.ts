@@ -34,9 +34,11 @@ export function pageHtml(site: Site, page: Site["pages"][number]) {
           `<form data-calculator="${e(JSON.stringify(c))}"><h2>${e(c.title)}</h2><p>${e(c.provenance)}</p>${c.inputs.map((f) => `<label for="${c.id}-${f.name}">${e(f.label)} (${e(f.unit)})</label><input id="${c.id}-${f.name}" name="${f.name}" type="number" step="${f.unit === "count" ? 1 : "any"}" min="${f.min}" max="${f.max}" value="${f.default}" required>`).join("")}<button type="submit">Calculate</button><button type="button" data-print>Print results</button><button type="button" data-download>Download summary</button><output aria-live="polite"></output><p>${e(c.explanation)}</p></form>`,
       )
       .join("");
-  if (page.slug === "quote")
+  if (page.slug === "quote") {
+    const epoxy = site.niche === "epoxy";
     extra =
-      '<form id="quote-form"><label for="quote-name">Name</label><input id="quote-name" name="name" required maxlength="100" autocomplete="name"><label for="quote-email">Email</label><input id="quote-email" name="email" type="email" required autocomplete="email"><label for="quote-length">Proposed length (ft)</label><input id="quote-length" name="length" type="number" min="1" max="5000" required><label for="quote-consent">I understand this demonstration sends nothing</label><input id="quote-consent" name="consent" type="checkbox" required><button type="submit">Validate demo request</button><output id="quote-result" aria-live="polite"></output></form>';
+      `<form id="quote-form"><label for="quote-name">Name</label><input id="quote-name" name="name" required maxlength="100" autocomplete="name"><label for="quote-email">Email</label><input id="quote-email" name="email" type="email" required autocomplete="email"><label for="quote-${epoxy ? "area" : "length"}">${epoxy ? "Approximate floor area (ft²)" : "Proposed length (ft)"}</label><input id="quote-${epoxy ? "area" : "length"}" name="${epoxy ? "area" : "length"}" type="number" step="any" min="1" max="${epoxy ? 250000 : 5000}" required><label for="quote-consent">I understand this demonstration sends nothing</label><input id="quote-consent" name="consent" type="checkbox" required><button type="submit">Validate demo request</button><output id="quote-result" aria-live="polite"></output></form>`;
+  }
   const sources = page.sourceIds
     .map((id) => site.sources.find((s) => s.id === id))
     .filter((s) => !!s)

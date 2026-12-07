@@ -1,6 +1,6 @@
 # RankFactory
 
-A local TypeScript studio for building independent static resource websites. The first example is a **Myrtle Beach fence planning guide**. All rates are illustrative USD fixtures; local requirements are unverified. There are no invented contractors, active referrals, paid API calls, infrastructure changes or live deployment.
+A TypeScript studio for building independent static resource websites, with **Myrtle Beach fence planning** and **garage floor coating** templates. Choose the niche when creating a project from the domain inventory. All rates are illustrative USD fixtures; local requirements are unverified. Website exports have no active referrals or live publication. See the [epoxy pilot setup](docs/epoxy-pilot.md).
 
 ## Run
 
