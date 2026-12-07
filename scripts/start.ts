@@ -2,17 +2,16 @@ import { spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateAuthEnvironment } from "../packages/repository/auth.ts";
+import { configuredOrigin } from "../packages/repository/origin.ts";
 
 process.env.NODE_ENV = "production";
 validateAuthEnvironment();
-if (
-  !process.env.APP_ORIGIN ||
-  new URL(process.env.APP_ORIGIN).protocol !== "https:" ||
-  new URL(process.env.APP_ORIGIN).origin !== process.env.APP_ORIGIN
-)
+const publicOrigin = configuredOrigin();
+if (!publicOrigin)
   throw Error(
-    "APP_ORIGIN must be the public HTTPS origin without a trailing slash",
+    "Set APP_ORIGIN to the public HTTPS dashboard URL. On Render, use a Web Service; Private Services have no public URL.",
   );
+process.env.APP_ORIGIN = publicOrigin;
 if (
   !process.env.RANKFACTORY_DATA ||
   !path.isAbsolute(process.env.RANKFACTORY_DATA)

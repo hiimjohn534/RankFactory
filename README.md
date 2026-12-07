@@ -40,3 +40,5 @@ Quote intake validates locally and explicitly says nothing was sent. This releas
 See [architecture](docs/architecture.md), [providers and authentication](docs/providers.md), [verification](docs/verification.md), and [implementation checklist / roadmap](docs/roadmap.md).
 
 Production preparation and the remaining launch work are tracked in [production launch](docs/production-launch.md). The Content area now supports persistent daily or weekly **draft refresh** schedules; these preserve edited pages and do not authorize publication. The worker must be running. Real scheduled article creation and publishing still need live providers and a publication pipeline.
+
+Production sign-in now uses email/password with server-managed HttpOnly cookies, automatic refresh and logout. Operator accounts require administrator-provisioned organization membership. See [operator sign-in](docs/authentication.md). Render deployments must be **Web Services**; Private Services do not have browser-accessible URLs. On Render, the assigned public URL is used when `APP_ORIGIN` is unset or still an `.invalid` placeholder. Use `pnpm test:auth` for the dedicated authentication browser checks.

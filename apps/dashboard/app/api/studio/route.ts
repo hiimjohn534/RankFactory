@@ -1,3 +1,5 @@
+import { withSessionHeaders } from "../../../../../packages/repository/session.ts";
+import { requestOrigin } from "../../../../../packages/repository/origin.ts";
 import { SQLiteRepository } from "../../../../../packages/repository/index.ts";
 import { authorize } from "../../../../../packages/repository/auth.ts";
 import { siteSchema } from "../../../../../packages/schemas/index.ts";
@@ -15,10 +17,10 @@ import {
 } from "../../../../../packages/workflows/index.ts";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export async function GET(request: Request) {
+async function readStudio(request: Request, sessionHeaders: Headers) {
   let repo: SQLiteRepository | undefined;
   try {
-    const identity = await authorize(request);
+    const identity = await authorize(request, sessionHeaders);
     repo = new SQLiteRepository(identity.org);
     const [domains, projects, jobs, artifacts, schedules] = await Promise.all([
       repo.list("domains"),
@@ -52,18 +54,13 @@ export async function GET(request: Request) {
     repo?.close();
   }
 }
-export async function POST(request: Request) {
+async function mutateStudio(request: Request, sessionHeaders: Headers) {
   let repo: SQLiteRepository | undefined;
   try {
     const origin = request.headers.get("origin");
-    if (
-      origin &&
-      origin !==
-        (process.env.APP_ORIGIN ??
-          new URL(request.url).protocol + "//" + request.headers.get("host"))
-    )
+    if (origin && origin !== requestOrigin(request))
       throw Error("Cross-origin mutation blocked");
-    const identity = await authorize(request);
+    const identity = await authorize(request, sessionHeaders);
     repo = new SQLiteRepository(identity.org);
     const raw = await request.text();
     if (raw.length > 1_100_000) throw Error("Request too large");
@@ -125,4 +122,11 @@ export async function POST(request: Request) {
   } finally {
     repo?.close();
   }
+}
+
+export async function GET(request: Request) {
+  return withSessionHeaders((h) => readStudio(request, h));
+}
+export async function POST(request: Request) {
+  return withSessionHeaders((h) => mutateStudio(request, h));
 }

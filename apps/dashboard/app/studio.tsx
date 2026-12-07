@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Button } from "../../../packages/ui/button";
 import SchedulePanel from "./schedule-panel";
+import SignIn from "./sign-in";
 import type { Domain, Project } from "../../../packages/repository/index";
 import type {
   Artifact,
@@ -45,7 +46,7 @@ type Data = {
   jobs: Job[];
   schedules: Schedule[];
   registry: typeof modules;
-  identity: { org: string; user: string };
+  identity: { org: string; user: string; email?: string };
   settings: {
     authMode: string;
     providerMode: string;
@@ -111,8 +112,7 @@ export default function Dashboard() {
     [importRows, setImportRows] = useState<Record<string, unknown>[]>([]),
     [manual, setManual] = useState(false),
     [replace, setReplace] = useState<string[]>([]),
-    [history, setHistory] = useState<Project[]>([]),
-    [token, setToken] = useState("");
+    [history, setHistory] = useState<Project[]>([]);
   const project = data?.projects.find((p) => p.id === selected);
   const artifacts =
     data?.artifacts
@@ -124,7 +124,15 @@ export default function Dashboard() {
   async function refresh() {
     const r = await fetch("/api/studio", { cache: "no-store" });
     const value = await r.json();
-    if (!r.ok) throw Error(value.error);
+    if (!r.ok) {
+      if (r.status === 401) {
+        setData(undefined);
+        setSelected("");
+        setDraft(undefined);
+        setDirty(false);
+      }
+      throw Error(value.error);
+    }
     setData(value);
     setSelected((current) => current || value.projects[0]?.id || "");
     return value as Data;
@@ -203,6 +211,21 @@ export default function Dashboard() {
   function run(fn: () => Promise<unknown>) {
     void fn().catch(() => {});
   }
+  async function signOut() {
+    if (dirty && !window.confirm("Discard unsaved changes and sign out?"))
+      return;
+    setBusy(true);
+    setError("");
+    try {
+      const r = await fetch("/api/auth/logout", { method: "POST" });
+      const body = await r.json();
+      if (!r.ok) throw Error(body.error);
+      window.location.replace("/");
+    } catch (e) {
+      setError((e as Error).message);
+      setBusy(false);
+    }
+  }
   const selectedHeader = (
     <select
       aria-label="Selected project"
@@ -228,33 +251,17 @@ export default function Dashboard() {
     </div>
   );
   if (!data)
-    return (
+    return error ? (
+      <SignIn
+        message={error}
+        onSuccess={async () => {
+          await refresh();
+          setError("");
+        }}
+      />
+    ) : (
       <main className="login card">
-        <div className="brand" style={{ color: "#176b58" }}>
-          RankFactory
-        </div>
-        <p>{error || "Opening local studio…"}</p>
-        {error && (
-          <>
-            <Field label="Supabase access token (production authentication)">
-              <input
-                type="password"
-                value={token}
-                onChange={(e) => setToken(e.target.value)}
-              />
-            </Field>
-            <Button
-              onClick={() => {
-                document.cookie = `rf-token=${encodeURIComponent(token)}; SameSite=Strict; Path=/${location.protocol === "https:" ? "; Secure" : ""}`;
-                refresh()
-                  .then(() => setError(""))
-                  .catch((e) => setError(e.message));
-              }}
-            >
-              Authenticate
-            </Button>
-          </>
-        )}
+        <p>Opening RankFactory…</p>
       </main>
     );
   return (
@@ -279,9 +286,15 @@ export default function Dashboard() {
           ))}
         </nav>
         <footer>
-          <Badge>LOCAL WORKSPACE</Badge>
+          <Badge>
+            {data.settings.authMode === "development"
+              ? "LOCAL WORKSPACE"
+              : "PRIVATE WORKSPACE"}
+          </Badge>
           <div style={{ marginTop: 12 }}>
-            Single development organization
+            {data.settings.authMode === "development"
+              ? "Single development organization"
+              : "Organization access verified"}
             <br />
             Mock providers · No live publication
           </div>
@@ -293,8 +306,26 @@ export default function Dashboard() {
             Workspace <span className="muted"> / {view}</span>
           </div>
           <div>
-            <small>Local studio</small>
-            <span className="avatar">JD</span>
+            <small>
+              {data.settings.authMode === "development"
+                ? "Local studio"
+                : data.identity.email || "Private studio"}
+            </small>
+            {data.settings.authMode === "supabase" && (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={busy}
+                onClick={() => run(signOut)}
+              >
+                Sign out
+              </Button>
+            )}
+            <span className="avatar">
+              {data.settings.authMode === "development"
+                ? "JD"
+                : data.identity.email?.slice(0, 2).toUpperCase() || "RF"}
+            </span>
           </div>
         </header>
         <main className="content">
