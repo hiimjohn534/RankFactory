@@ -1,5 +1,6 @@
-import { siteSchema, type Site, type Page } from "../schemas/index.ts";
+import { siteSchema, nicheSchema, type Site, type Page } from "../schemas/index.ts";
 import { registry } from "../modules/index.ts";
+import { epoxySources, epoxyTemplates, type ResearchTemplate } from "./epoxy.ts";
 export const fixtureSources: Site["sources"] = [
   {
     version: 1,
@@ -16,22 +17,24 @@ export const fixtureSources: Site["sources"] = [
     note: "Jurisdiction, setbacks, height limits, utility marking, HOA and permit rules must be confirmed with relevant authorities. No regulations asserted.",
   },
 ];
-export function defaultSite(domain: string): Site {
+export function defaultSite(domain: string, niche: Site["niche"] = "fence"): Site {
+  nicheSchema.parse(niche);
+  const epoxy = niche === "epoxy";
   return siteSchema.parse({
     version: 1,
     domain,
-    name: "Myrtle Beach Fence Guide",
+    name: epoxy ? "Myrtle Beach Garage Floor Guide" : "Myrtle Beach Fence Guide",
     location: "Myrtle Beach, South Carolina",
-    niche: "fence",
+    niche,
     color: "#176b58",
     modules: registry.map((m) => m.id),
-    calculatorIds: ["fence", "concrete", "stump"],
+    calculatorIds: epoxy ? ["epoxy"] : ["fence", "concrete", "stump"],
     canonical: `https://${domain}`,
     researchReviewed: false,
     disclosuresAccepted: false,
     wizardStep: 0,
     pages: [],
-    sources: fixtureSources,
+    sources: epoxy ? [fixtureSources[0], ...epoxySources] : fixtureSources,
     claims: [
       {
         version: 1,
@@ -59,7 +62,7 @@ export function defaultSite(domain: string): Site {
     fixture: true,
   });
 }
-const templates: [string, string, string, string, string[]][] = [
+const templates: ResearchTemplate[] = [
   [
     "",
     "Plan a fence with fewer unknowns",
@@ -138,7 +141,10 @@ export function generatePages(
   site: Site,
   replaceEdited: string[] = [],
 ): Page[] {
-  return templates
+  const selectedTemplates = site.niche === "epoxy"
+    ? templates.map((template) => epoxyTemplates.find(([slug]) => slug === template[0]) ?? template)
+    : templates;
+  return selectedTemplates
     .filter(([slug]) => !slug || site.modules.includes(moduleFor[slug]))
     .map(([slug, title, description, body, sourceIds]) => {
       const existing = site.pages.find((p) => p.slug === slug);

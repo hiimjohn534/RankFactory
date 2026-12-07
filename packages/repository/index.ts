@@ -6,6 +6,7 @@ import { parse } from "csv-parse/sync";
 import {
   domainSchema,
   siteSchema,
+  nicheSchema,
   type Site,
   type Artifact,
   type Job,
@@ -129,13 +130,13 @@ export class SQLiteRepository implements Repository {
     await this.put("domains", d);
     return d;
   }
-  async createProject(domainId: string) {
+  async createProject(domainId: string, niche: Site["niche"] = "fence") {
     const domain = await this.get("domains", domainId);
     const p: Project = {
       id: randomUUID(),
       domainId,
       revision: 1,
-      site: defaultSite(domain.hostname),
+      site: defaultSite(domain.hostname, nicheSchema.parse(niche)),
       createdAt: new Date().toISOString(),
     };
     await this.put("projects", p);

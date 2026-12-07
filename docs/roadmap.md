@@ -8,7 +8,8 @@
 - [x] Versioned schemas, twelve module manifests and dependency resolution
 - [x] Resumable wizard, reviewed research, fixture evidence and explicit assumptions
 - [x] Edit protection and explicit edited-page replacement; saved revision history
-- [x] Fence, concrete and stump expression-tree calculators, itemization, print and summaries
+- [x] Fence, concrete, stump and garage coating expression-tree calculators, itemization, print and summaries
+- [x] Garage coating project template with selectable niche, attributed research, nine draft pages and a floor-area quote demonstration
 - [x] Demo quote validation without transmission; draft privacy and referral disclosures
 - [x] Persistent jobs, bounded retries, idempotency, cancellation, interrupted job recovery and concurrency lock
 - [x] Isolated build timeout/cancellation; immutable snapshots and content hash

@@ -163,7 +163,7 @@ export async function runNext(repo: SQLiteRepository) {
     if (job.type === "generate") {
       await checkpoint("research");
       const keywords = await provider.keywords.research(
-        `${p.site.location} fence`,
+        `${p.site.location} ${p.site.niche === "epoxy" ? "garage floor coatings" : "fence"}`,
       );
       await checkpoint("generation");
       const replace = Array.isArray(job.input.replaceEdited)
