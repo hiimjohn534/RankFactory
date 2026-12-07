@@ -2,17 +2,18 @@
 
 Verified December 7, 2026 on Windows with Node 25.8.0 and pnpm 12.5.1. Test-created projects and artifacts are disposable and excluded from Git under `data/`.
 
-| Check | Actual result |
-| --- | --- |
-| `pnpm install` | Passed; pinned transitive versions satisfy release-age policy; only esbuild and sharp build scripts approved |
-| `pnpm typecheck` | Passed for shared packages, worker, scripts and Next dashboard |
-| `pnpm test` | Passed: 12 tests covering core, failure cases, persistent schedules, organization worker processing and embedded Postgres/RLS |
-| `pnpm test:browser --reporter=line` | Passed: 3 Chromium tests, including independently served ZIP and schedule enable/run/pause; latest run 26.8 seconds |
-| `pnpm build` | Passed: webpack production compile, TypeScript, prerender and build traces |
-| Production CLI with `AUTH_MODE=development` | Rejected with exit 1 before serving; regression covered in failure tests |
-| `pnpm example` | Generated the nine-page Myrtle Beach fixture and a complete ZIP with zero critical automated QA findings; manual approval remains pending |
-| Production Docker image | Built successfully on Linux/Node 22, including Next production build |
-| Container runtime smoke | Dashboard HTTP 200, unauthenticated API HTTP 401, writable SQLite named volume, restart succeeded; placeholder auth settings, no live tenant calls |
+| Check                                       | Actual result                                                                                                                                                                               |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm install`                              | Passed; pinned transitive versions satisfy release-age policy; only esbuild and sharp build scripts approved                                                                                |
+| `pnpm typecheck`                            | Passed for shared packages, worker, scripts and Next dashboard                                                                                                                              |
+| `pnpm test`                                 | Passed: 15 tests covering core, failure cases, cookie-based authentication and refresh, login attempt guard, persistent schedules, organization worker processing and embedded Postgres/RLS |
+| `pnpm test:browser --reporter=line`         | Passed: 3 Chromium tests, including independently served ZIP and schedule enable/run/pause; latest run 27.2 seconds                                                                         |
+| `pnpm build`                                | Passed: webpack production compile, TypeScript, prerender and build traces                                                                                                                  |
+| Production CLI with `AUTH_MODE=development` | Rejected with exit 1 before serving; regression covered in failure tests                                                                                                                    |
+| `pnpm example`                              | Generated the nine-page Myrtle Beach fixture and a complete ZIP with zero critical automated QA findings; manual approval remains pending                                                   |
+| Production Docker image                     | Built successfully on Linux/Node 22, including Next production build                                                                                                                        |
+| Container runtime smoke                     | Dashboard HTTP 200, unauthenticated API HTTP 401, writable SQLite named volume, restart succeeded; placeholder auth settings, no live tenant calls                                          |
+| `pnpm test:auth --reporter=line`            | Passed: 2 Chromium tests for password sign-in, cookie privacy, session persistence, logout and membership denial; Supabase HTTP test double, not a real operator login                      |
 
 Local logs: `data/production-build.log`, `data/browser-verification.log`, `data/production-auth-guard.log`. The example artifact is under `data/builds/`; IDs and SHA-256 are visible in the dashboard. Mobile export inspection is captured in `data/standalone-mobile.png`.
 
@@ -25,3 +26,5 @@ Coverage includes schema rejection, module dependencies, three calculator formul
 The Playwright test traverses domain creation, research/disclosure review, generation, content editing, QA, protected preview, approval and download. It extracts and independently serves that ZIP, checks calculation changes, summary download, print invocation, narrow viewport overflow, navigation and quote validation with zero POST requests.
 
 Automated accessibility checks cover document landmarks, language, H1 and input labels. Human testing of assistive technologies, full accessibility conformance, real printer output, factual accuracy and legal sufficiency is still required. The print test checks the print action and shipped print stylesheet, not physical printer output. No live providers, remote auth tenant, paid API, DNS or deployed infrastructure are tested or invoked.
+
+Authentication release verification: 15 unit/integration tests passed, two auth browser tests passed (19.2 seconds), three workflow browser tests passed (27.2 seconds), and the updated Linux production Docker image built and started. The Render URL fallback was exercised using placeholder environment settings; anonymous API requests returned 401. The real Supabase operator was confirmed and granted one RankFactory organization membership. A real-password login on the final hosted Web Service still requires operator verification. Logs: data/auth-unit-verification.log, data/auth-browser-verification.log, data/auth-regression-browser.log, data/auth-container-build.log.

@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { sessionClient, membershipIdentity, AccessError } from "./session.ts";
 export function validateAuthEnvironment() {
   const mode = process.env.AUTH_MODE ?? "development";
   if (!["development", "supabase"].includes(mode))
@@ -14,7 +15,10 @@ export function validateAuthEnvironment() {
     throw Error("Supabase authentication requires URL and publishable key");
   return mode;
 }
-export async function authorize(request: Request) {
+export async function authorize(
+  request: Request,
+  responseHeaders = new Headers(),
+) {
   const mode = validateAuthEnvironment();
   if (mode === "development") {
     const host = request.headers.get("host")
@@ -22,34 +26,25 @@ export async function authorize(request: Request) {
       : new URL(request.url).hostname;
     if (!["localhost", "127.0.0.1", "[::1]"].includes(host))
       throw Error("Development identity only accepts localhost requests");
-    return { org: "development-org", user: "local-developer" };
+    return { org: "development-org", user: "local-developer", email: "" };
   }
-  const token =
-    request.headers.get("authorization")?.replace(/^Bearer /, "") ??
-    request.headers
-      .get("cookie")
-      ?.split(";")
-      .map((c) => c.trim())
-      .find((c) => c.startsWith("rf-token="))
-      ?.slice(9);
-  if (!token) throw Error("Authentication required");
-  const client = createClient(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_PUBLISHABLE_KEY!,
-    {
-      global: { headers: { Authorization: `Bearer ${token}` } },
-      auth: { persistSession: false },
-    },
-  );
-  const { data, error } = await client.auth.getUser(token);
-  if (error || !data.user) throw Error("Authentication required");
-  const { data: member, error: membershipError } = await client
-    .from("memberships")
-    .select("organization_id")
-    .eq("user_id", data.user.id)
-    .limit(1)
-    .single();
-  if (membershipError || !member)
-    throw Error("Organization membership required");
-  return { org: member.organization_id as string, user: data.user.id };
+  const token = request.headers
+    .get("authorization")
+    ?.match(/^Bearer (.+)$/i)?.[1];
+  const client = token
+    ? createClient(
+        process.env.SUPABASE_URL!,
+        process.env.SUPABASE_PUBLISHABLE_KEY!,
+        {
+          global: { headers: { Authorization: `Bearer ${token}` } },
+          auth: { persistSession: false },
+        },
+      )
+    : sessionClient(request, responseHeaders);
+  const { data, error } = token
+    ? await client.auth.getUser(token)
+    : await client.auth.getUser();
+  if (error || !data.user)
+    throw new AccessError("Please sign in to RankFactory.");
+  return membershipIdentity(client, data.user);
 }

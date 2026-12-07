@@ -1,16 +1,18 @@
+import { withSessionHeaders } from "../../../../../../packages/repository/session.ts";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { SQLiteRepository } from "../../../../../../packages/repository/index.ts";
 import { authorize } from "../../../../../../packages/repository/auth.ts";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export async function GET(
+async function serve(
+  sessionHeaders: Headers,
   request: Request,
   context: { params: Promise<{ id: string; path?: string[] }> },
 ) {
   let repo: SQLiteRepository | undefined;
   try {
-    const identity = await authorize(request);
+    const identity = await authorize(request, sessionHeaders);
     repo = new SQLiteRepository(identity.org);
     const params = await context.params;
     const artifact = await repo.get("artifacts", params.id);
@@ -47,4 +49,11 @@ export async function GET(
   } finally {
     repo?.close();
   }
+}
+
+export async function GET(
+  request: Request,
+  context: Parameters<typeof serve>[2],
+) {
+  return withSessionHeaders((h) => serve(h, request, context));
 }
